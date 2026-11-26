@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useAuth } from '../hooks/useAuth.jsx'
 
 export default function FavoriteButton({ mineralId, favorited, onToggle, onRequireAuth }) {
@@ -14,7 +15,7 @@ export default function FavoriteButton({ mineralId, favorited, onToggle, onRequi
   return (
     <button
       onClick={handleClick}
-      title={favorited ? '取消收藏' : '加入我的图鉴'}
+      title={favorited ? tr("取消收藏") : tr("加入我的图鉴")}
       className={
         'inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border transition-colors ' +
         (favorited
@@ -36,7 +37,7 @@ export default function FavoriteButton({ mineralId, favorited, onToggle, onRequi
           strokeLinejoin="round"
         />
       </svg>
-      <span>{favorited ? '已收藏' : '收藏'}</span>
+      <span>{favorited ? tr("已收藏") : tr("收藏")}</span>
     </button>
   )
 }

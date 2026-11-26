@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 const TYPE_LABEL = {
   primary: '一手',
   secondary: '学术',
@@ -17,13 +18,11 @@ export default function SourcesList({ sources }) {
 
   return (
     <section className="px-5 py-5 border-t border-ink-700 mt-2">
-      <h3 className="text-[10px] tracking-[0.25em] text-stone-500 uppercase mb-3">
-        参考文献 · Sources
-      </h3>
+      <h3 className="text-[10px] tracking-[0.25em] text-stone-500 uppercase mb-3">{tr("参考文献 · Sources")}</h3>
       <ol className="space-y-2.5 text-xs text-stone-400 leading-relaxed">
         {sources.map((s, idx) => {
           const accent = TYPE_ACCENT[s.type] || TYPE_ACCENT.web
-          const typeLabel = TYPE_LABEL[s.type] || '参考'
+          const typeLabel = TYPE_LABEL[s.type] || tr("参考")
           const body = (
             <>
               {s.author && (
@@ -46,7 +45,7 @@ export default function SourcesList({ sources }) {
                 <span
                   className={`inline-block text-[9px] tracking-widest px-1.5 py-0.5 rounded-sm border mr-1.5 ${accent}`}
                 >
-                  {typeLabel}
+                  {tr(typeLabel)}
                 </span>
                 {s.url ? (
                   <a

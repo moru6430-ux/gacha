@@ -1,4 +1,8 @@
+import { t as tr } from './lib/i18n.js'
 import { lazy, Suspense, useMemo, useState } from 'react'
+import { readLanguage, setLanguage, localizeMineral } from './lib/i18n.js'
+import { useSiteSettings } from './hooks/useSiteSettings.js'
+import AdminPanel from './components/AdminPanel.jsx'
 import MapView from './components/MapView.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import DetailPanel from './components/DetailPanel.jsx'
@@ -24,13 +28,24 @@ const ThemesModal = lazy(() => import('./components/ThemesModal.jsx'))
 const UserProfileModal = lazy(() => import('./components/UserProfileModal.jsx'))
 
 export default function App() {
-  const { minerals, source } = useMinerals()
+  const [language, setCurrentLanguage] = useState(readLanguage)
+  const { minerals: originalMinerals, source } = useMinerals()
+  const minerals = useMemo(() => originalMinerals.map(localizeMineral), [originalMinerals, language])
+  const site = useSiteSettings()
+  const { marketplaceEnabled } = site
+  const [adminOpen, setAdminOpen] = useState(false)
+
+  function switchLanguage() {
+    const next = language === 'en' ? 'zh-CN' : 'en'
+    setLanguage(next)
+    setCurrentLanguage(next)
+  }
   const { favoriteIds, toggle } = useFavorites()
-  const { cartIds, count: cartCount, toggle: toggleCart, clear: clearCart } = useCart()
+  const { cartIds, count: cartCount, toggle: toggleCart, clear: clearCart } = useCart(marketplaceEnabled)
   const {
     favoriteListingIds,
     toggle: toggleListingFavorite,
-  } = useListingFavorites()
+  } = useListingFavorites(marketplaceEnabled)
   const { user } = useAuth()
 
   const [query, setQuery] = useState('')
@@ -98,6 +113,8 @@ export default function App() {
         m.name.toLowerCase().includes(q) ||
         m.name_en?.toLowerCase().includes(q) ||
         m.region.toLowerCase().includes(q) ||
+        m.name_zh?.toLowerCase().includes(q) ||
+        m.region_zh?.toLowerCase().includes(q) ||
         m.region_en?.toLowerCase().includes(q) ||
         m.mineral_type?.toLowerCase().includes(q)
       )
@@ -147,12 +164,12 @@ export default function App() {
 
   return (
     <div className="h-full w-full flex flex-col bg-ink-950 text-stone-200">
-      <header className="px-3 py-4 border-b border-ink-700 flex items-center gap-2 sm:px-6 sm:gap-6 bg-ink-900/80 backdrop-blur z-[1000]">
+      <header className="px-3 py-4 border-b border-ink-700 flex flex-wrap items-center gap-2 sm:px-6 sm:gap-6 bg-ink-900/80 backdrop-blur z-[1000]">
         <div className="flex flex-col">
-          <h1 className="text-xl tracking-wide text-amber-glow font-serif">矿物神话地图</h1>
+          <h1 className="text-xl tracking-wide text-amber-glow font-serif">{tr("矿物神话地图")}</h1>
           <p className="text-xs text-stone-500 tracking-widest">Mineral Mythology Atlas</p>
         </div>
-        <div className="min-w-0 flex-1 max-w-xl">
+        <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1 sm:max-w-xl">
           <SearchBar
             value={query}
             onChange={setQuery}
@@ -163,15 +180,15 @@ export default function App() {
         </div>
         <div className="text-xs text-stone-500 hidden sm:block">
           {viewMode === 'world'
-            ? `${minerals.length} 条 · 选一片大洲${borderCount > 0 ? `（${borderCount} 条跨边界两边都出现）` : ''}`
+            ? tr("{0} 条 · 选一片大洲{1}", [minerals.length, borderCount > 0 ? tr("（{0} 条跨边界两边都出现）", [borderCount]) : ''])
             : `${filtered.length} / ${minerals.length}`}
-          <span className="ml-1 text-stone-600">{source === 'supabase' ? '· 云端' : '· 本地'}</span>
+          <span className="ml-1 text-stone-600">{source === 'supabase' ? tr("· 云端") : tr("· 本地")}</span>
         </div>
         <button
           onClick={() => setTimelineOpen(true)}
           className="text-stone-300 hover:text-amber-glow transition-colors"
-          aria-label="时间线"
-          title="矿物时间线"
+          aria-label={tr("时间线")}
+          title={tr("矿物时间线")}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="M3 12h18" strokeLinecap="round" />
@@ -183,35 +200,32 @@ export default function App() {
         <button
           onClick={() => setThemesOpen(true)}
           className="text-stone-300 hover:text-amber-glow transition-colors"
-          aria-label="意象浏览"
-          title="按神话意象浏览"
+          aria-label={tr("意象浏览")}
+          title={tr("按神话意象浏览")}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <circle cx="12" cy="12" r="9" />
             <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" strokeLinecap="round" />
           </svg>
         </button>
-        <details className="relative shrink-0" translate="no">
-          <summary className="list-none cursor-pointer whitespace-nowrap rounded-full border border-ink-700 px-2.5 py-1.5 text-xs text-stone-200 hover:text-amber-glow [&::-webkit-details-marker]:hidden">
-            <span className="hidden sm:inline" lang="zh-CN">翻译 / </span>
-            <span lang="en">Translate</span>
-          </summary>
-          <div className="absolute right-0 top-full mt-2 w-56 space-y-2 rounded-lg border border-ink-700 bg-ink-900 p-3 text-sm leading-relaxed text-stone-200 shadow-lg">
-            <p lang="zh-CN">在浏览器地址栏或菜单中选择「翻译」，再选你要阅读的语言。</p>
-            <p lang="en">Choose Translate in your browser’s address bar or menu, then select your language.</p>
-          </div>
-        </details>
+        <button type="button" onClick={switchLanguage} lang={language === 'en' ? 'zh-CN' : 'en'} className="shrink-0 rounded-full border border-ink-700 px-3 py-1.5 text-sm text-stone-200 hover:text-amber-glow" aria-label={language === 'en' ? tr("切换到中文") : 'Switch to English'}>
+          {language === 'en' ? String.fromCharCode(20013, 25991) : 'English'}
+        </button>
+        {site.isAdmin && (
+          <button onClick={() => setAdminOpen(true)} className="rounded-full border border-ink-700 px-3 py-1.5 text-sm text-amber-glow">{tr("管理")}</button>
+        )}
         <UserMenu
+          marketplaceEnabled={marketplaceEnabled}
           onSignInClick={() => setAuthOpen(true)}
           onMyListingsClick={() => setMyListingsOpen(true)}
           onFavoriteListingsClick={() => setFavListingsOpen(true)}
           onMyProfileClick={() => user && setProfileUserId(user.id)}
         />
-        {user && (
+        {user && marketplaceEnabled && (
           <button
             onClick={() => setCartOpen(true)}
             className="relative text-stone-300 hover:text-amber-glow transition-colors"
-            aria-label="购物车"
+            aria-label={tr("购物车")}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M3 3h2l.6 3M7 13h10l3-8H6" strokeLinecap="round" strokeLinejoin="round" />
@@ -226,13 +240,11 @@ export default function App() {
             )}
           </button>
         )}
-        {user && (
+        {user && marketplaceEnabled && (
           <button
             onClick={() => setSellOpen(true)}
             className="hidden sm:inline text-xs px-3 py-1.5 rounded-full bg-amber-glow/15 text-amber-glow border border-amber-glow/40 hover:bg-amber-glow/25 transition-colors"
-          >
-            + 挂一件
-          </button>
+          >{tr("+ 挂一件")}</button>
         )}
       </header>
 
@@ -246,9 +258,11 @@ export default function App() {
         />
       )}
 
-      <main className="flex-1 relative">
+      {site.isAdmin && site.preview && <div className="bg-amber-glow/10 px-4 py-2 text-sm text-amber-glow">{tr("管理员草稿预览")}<button onClick={() => site.setPreview(false)} className="ml-4 underline">{tr("退出预览")}</button></div>}
+      <main className="min-h-0 flex-1 relative">
         <MapView
           entries={filtered}
+          language={language}
           selectedId={selectedId}
           onSelect={setSelectedId}
           favoriteIds={favoriteIds}
@@ -265,28 +279,31 @@ export default function App() {
           >
             <span className="text-sm">←</span>
             <span className="text-xs tracking-wide">
-              {currentContinent ? `${currentContinent.label_zh} · 返回大洲` : '返回大洲'}
+              {currentContinent ? tr("{0} · 返回大洲", [tr(currentContinent.label_zh)]) : tr("返回大洲")}
             </span>
           </button>
         )}
 
         <DetailPanel
           entry={selected}
+          marketplaceEnabled={marketplaceEnabled}
           onClose={() => setSelectedId(null)}
           favorited={selected ? favoriteIds.has(selected.id) : false}
           onToggleFavorite={toggle}
           onRequireAuth={() => setAuthOpen(true)}
-          canSell={!!user}
+          canSell={!!user && marketplaceEnabled}
           onSellClick={() => setSellOpen(true)}
           listingsRefreshKey={listingsRefreshKey}
           cartIds={cartIds}
           onToggleCart={toggleCart}
           favoriteListingIds={favoriteListingIds}
           onToggleListingFavorite={toggleListingFavorite}
-          canCart={!!user}
+          canCart={!!user && marketplaceEnabled}
           onOpenSeller={(sid) => setProfileUserId(sid)}
         />
       </main>
+
+      {adminOpen && <AdminPanel site={site} onClose={() => setAdminOpen(false)} />}
 
       {authOpen && (
         <Suspense fallback={null}>
@@ -294,7 +311,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {sellOpen && (
+      {marketplaceEnabled && sellOpen && (
         <Suspense fallback={null}>
           <SellModal
             open
@@ -306,7 +323,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {myListingsOpen && (
+      {marketplaceEnabled && myListingsOpen && (
         <Suspense fallback={null}>
           <MyListingsModal
             open
@@ -318,7 +335,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {cartOpen && (
+      {marketplaceEnabled && cartOpen && (
         <Suspense fallback={null}>
           <CartModal
             open
@@ -331,7 +348,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {favListingsOpen && (
+      {marketplaceEnabled && favListingsOpen && (
         <Suspense fallback={null}>
           <FavoriteListingsModal
             open
@@ -340,7 +357,7 @@ export default function App() {
             onToggleFavorite={toggleListingFavorite}
             cartIds={cartIds}
             onToggleCart={toggleCart}
-            canCart={!!user}
+            canCart={!!user && marketplaceEnabled}
             onOpenSeller={(sid) => setProfileUserId(sid)}
           />
         </Suspense>
@@ -368,7 +385,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {profileUserId && (
+      {marketplaceEnabled && profileUserId && (
         <Suspense fallback={null}>
           <UserProfileModal
             open
@@ -380,7 +397,7 @@ export default function App() {
             onToggleCart={toggleCart}
             favoriteListingIds={favoriteListingIds}
             onToggleListingFavorite={toggleListingFavorite}
-            canCart={!!user}
+            canCart={!!user && marketplaceEnabled}
           />
         </Suspense>
       )}

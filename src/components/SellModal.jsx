@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../hooks/useAuth.jsx'
@@ -89,11 +90,11 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
     const file = e.target.files?.[0]
     if (!file) return
     if (!user) {
-      setUploadError('请先登录')
+      setUploadError(tr("请先登录"))
       return
     }
     if (file.size > 5 * 1024 * 1024) {
-      setUploadError('图片不能超过 5 MB')
+      setUploadError(tr("图片不能超过 5 MB"))
       return
     }
     setUploadError(null)
@@ -121,32 +122,32 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
     setWarnings([])
 
     if (!user) {
-      setError('请先登录')
+      setError(tr("请先登录"))
       return
     }
     if (!mineralId) {
-      setError('请选择关联的矿物')
+      setError(tr("请选择关联的矿物"))
       return
     }
     if (!title.trim()) {
-      setError('标题不能为空')
+      setError(tr("标题不能为空"))
       return
     }
     if (!contactValue.trim()) {
-      setError('请填写联系方式')
+      setError(tr("请填写联系方式"))
       return
     }
 
     const cents = Math.round(parseFloat(price) * 100)
     if (!Number.isFinite(cents) || cents < 0) {
-      setError('价格不对')
+      setError(tr("价格不对"))
       return
     }
 
     const ev = evaluation
     if (ev?.blockedHits.length) {
       setError(
-        `不能上架——命中禁售：「${ev.blockedHits.map((h) => h.keyword).join('、')}」。${ev.blockedHits[0].reason}`,
+        tr("不能上架——命中禁售：「{0}」。{1}", [ev.blockedHits.map((h) => h.keyword).join('、'), ev.blockedHits[0].reason]),
       )
       return
     }
@@ -154,7 +155,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
     const needsCert = ev?.needsCert
     if (needsCert && !certNumber.trim()) {
       setError(
-        `${mineral?.name} 属限售品类，必须填写 ${ev.restrictedRule.requires_org?.join(' / ') || ''} 证书编号才能上架`,
+        tr("{0} 属限售品类，必须填写 {1} 证书编号才能上架", [mineral?.name, ev.restrictedRule.requires_org?.join(' / ') || '']),
       )
       return
     }
@@ -203,11 +204,11 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
 
       if (status === 'pending') {
         setInfo(
-          `已提交，但描述里含警示词（${ev.warnHits.map((h) => h.keyword).join('、')}），需要人工审核后才公开显示。`,
+          tr("已提交，但描述里含警示词（{0}），需要人工审核后才公开显示。", [ev.warnHits.map((h) => h.keyword).join('、')]),
         )
         setWarnings(ev.warnHits)
       } else {
-        setInfo('已上架！')
+        setInfo(tr("已上架！"))
       }
 
       onPublished?.(inserted?.id)
@@ -236,15 +237,13 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
       >
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-lg font-serif text-amber-glow">挂一件 · 发布商品</h2>
-            <p className="text-[11px] text-stone-500 mt-0.5">
-              二手 / 收藏 / 原创首饰皆可。涉及保护物种、化石、文物的物品禁止上架。
-            </p>
+            <h2 className="text-lg font-serif text-amber-glow">{tr("挂一件 · 发布商品")}</h2>
+            <p className="text-[11px] text-stone-500 mt-0.5">{tr("二手 / 收藏 / 原创首饰皆可。涉及保护物种、化石、文物的物品禁止上架。")}</p>
           </div>
           <button
             onClick={onClose}
             className="text-stone-500 hover:text-stone-200"
-            aria-label="关闭"
+            aria-label={tr("关闭")}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -253,14 +252,14 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
-          <Field label="关联矿物 *">
+          <Field label={tr("关联矿物 *")}>
             <select
               value={mineralId}
               onChange={(e) => setMineralId(e.target.value)}
               className="w-full bg-ink-800 border border-ink-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-amber-glow/60"
               required
             >
-              <option value="">— 选一个 —</option>
+              <option value="">{tr("— 选一个 —")}</option>
               {minerals.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name} · {m.region}
@@ -269,7 +268,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
             </select>
           </Field>
 
-          <Field label="标题 *">
+          <Field label={tr("标题 *")}>
             <input
               type="text"
               value={title}
@@ -280,7 +279,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
             />
           </Field>
 
-          <Field label="描述">
+          <Field label={tr("描述")}>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -291,7 +290,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
           </Field>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="价格 (CNY) *">
+            <Field label={tr("价格 (CNY) *")}>
               <input
                 type="number"
                 min="0"
@@ -302,20 +301,20 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
                 required
               />
             </Field>
-            <Field label="成色">
+            <Field label={tr("成色")}>
               <select
                 value={condition}
                 onChange={(e) => setCondition(e.target.value)}
                 className="w-full bg-ink-800 border border-ink-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-amber-glow/60"
               >
                 {CONDITIONS.map((c) => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
+                  <option key={c.value} value={c.value}>{tr(c.label)}</option>
                 ))}
               </select>
             </Field>
           </div>
 
-          <Field label="图片">
+          <Field label={tr("图片")}>
             <div className="space-y-2">
               <div className="flex items-center gap-3">
                 <input
@@ -325,15 +324,13 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
                   disabled={uploading}
                   className="text-xs text-stone-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border file:border-ink-700 file:bg-ink-800 file:text-stone-300 file:text-xs hover:file:bg-ink-700 disabled:opacity-50"
                 />
-                {uploading && <span className="text-xs text-stone-500">上传中…</span>}
+                {uploading && <span className="text-xs text-stone-500">{tr("上传中…")}</span>}
                 {uploadedImageUrl && !uploading && (
                   <button
                     type="button"
                     onClick={() => setUploadedImageUrl('')}
                     className="text-[11px] text-stone-500 hover:text-rose-300"
-                  >
-                    移除
-                  </button>
+                  >{tr("移除")}</button>
                 )}
               </div>
               {uploadedImageUrl && (
@@ -351,7 +348,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
                   type="url"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="或贴一个外链 URL（如 Wikimedia Commons）"
+                  placeholder={tr("或贴一个外链 URL（如 Wikimedia Commons）")}
                   className="w-full bg-ink-800 border border-ink-700 rounded-md px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-amber-glow/60"
                 />
               )}
@@ -359,19 +356,19 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
           </Field>
 
           <div className="grid grid-cols-3 gap-3">
-            <Field label="联系方式">
+            <Field label={tr("联系方式")}>
               <select
                 value={contactMethod}
                 onChange={(e) => setContactMethod(e.target.value)}
                 className="w-full bg-ink-800 border border-ink-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-amber-glow/60"
               >
                 {CONTACT_METHODS.map((c) => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
+                  <option key={c.value} value={c.value}>{tr(c.label)}</option>
                 ))}
               </select>
             </Field>
             <div className="col-span-2">
-              <Field label="账号 / 邮箱 *">
+              <Field label={tr("账号 / 邮箱 *")}>
                 <input
                   type="text"
                   value={contactValue}
@@ -386,9 +383,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
           {evaluation?.needsCert && (
             <div className="rounded-md border border-amber-glow/40 bg-amber-glow/5 p-3 space-y-3">
               <p className="text-xs text-amber-glow">
-                ⚠ {mineral?.name} 属限售品类，必须填写
-                <strong> {evaluation.restrictedRule.requires_org?.join(' / ')} </strong>
-                证书信息才能上架（{evaluation.restrictedRule.notes}）。
+                ⚠ {mineral?.name}{tr("属限售品类，必须填写")}<strong> {evaluation.restrictedRule.requires_org?.join(' / ')} </strong>{tr("证书信息才能上架（")}{evaluation.restrictedRule.notes}）。
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <select
@@ -404,7 +399,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
                   type="text"
                   value={certNumber}
                   onChange={(e) => setCertNumber(e.target.value)}
-                  placeholder="证书编号"
+                  placeholder={tr("证书编号")}
                   className="bg-ink-800 border border-ink-700 rounded-md px-2 py-1.5 text-xs text-stone-200"
                 />
               </div>
@@ -412,7 +407,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
                 type="url"
                 value={certImageUrl}
                 onChange={(e) => setCertImageUrl(e.target.value)}
-                placeholder="证书扫描图 URL（可选）"
+                placeholder={tr("证书扫描图 URL（可选）")}
                 className="w-full bg-ink-800 border border-ink-700 rounded-md px-2 py-1.5 text-xs text-stone-200"
               />
             </div>
@@ -420,7 +415,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
 
           {liveBlocks.length > 0 && (
             <div className="rounded-md border border-rose-500/40 bg-rose-500/5 p-3 text-xs text-rose-300">
-              <p className="font-medium mb-1">⛔ 不能上架</p>
+              <p className="font-medium mb-1">{tr("⛔ 不能上架")}</p>
               {liveBlocks.map((h, i) => (
                 <p key={i}>「{h.keyword}」: {h.reason}</p>
               ))}
@@ -429,7 +424,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
 
           {liveWarnings.length > 0 && (
             <div className="rounded-md border border-amber-glow/40 bg-amber-glow/5 p-3 text-xs text-amber-glow">
-              <p className="font-medium mb-1">⚠ 含警示词，提交后需人工审核：</p>
+              <p className="font-medium mb-1">{tr("⚠ 含警示词，提交后需人工审核：")}</p>
               {liveWarnings.map((h, i) => (
                 <p key={i}>「{h.keyword}」: {h.reason}</p>
               ))}
@@ -452,7 +447,7 @@ export default function SellModal({ open, onClose, minerals, defaultMineralId, o
             disabled={submitting || liveBlocks.length > 0}
             className="w-full bg-amber-glow/20 hover:bg-amber-glow/30 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-glow/50 text-amber-glow rounded-md py-2 text-sm font-medium transition-colors"
           >
-            {submitting ? '提交中…' : '挂上市集'}
+            {submitting ? tr("提交中…") : tr("挂上市集")}
           </button>
         </form>
       </div>

@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 function formatPrice(cents, currency) {
   const yuan = (cents / 100).toLocaleString('zh-CN', {
     minimumFractionDigits: 0,
@@ -31,7 +32,7 @@ export default function ListingCard({
 }) {
   const cert = listing.listing_certificates?.[0]
   const sellerId = listing.seller?.id || listing.seller_id
-  const sellerName = listing.seller?.display_name || '匿名卖家'
+  const sellerName = listing.seller?.display_name || tr("匿名卖家")
   const firstImage = Array.isArray(listing.images) ? listing.images[0] : null
   const href = contactHref(listing.contact_method, listing.contact_value)
 
@@ -86,8 +87,7 @@ export default function ListingCard({
           <span>{CONDITION_LABEL[listing.condition] || listing.condition}</span>
           {cert && (
             <span className="px-1.5 py-0.5 rounded-sm border border-emerald-500/40 text-emerald-300 text-[9px] tracking-wider">
-              {cert.cert_org} 证书
-            </span>
+              {cert.cert_org}{tr("证书")}</span>
           )}
         </div>
         {listing.description && (
@@ -102,9 +102,7 @@ export default function ListingCard({
               target="_blank"
               rel="noreferrer"
               className="text-[11px] text-amber-glow hover:underline"
-            >
-              联系卖家 →
-            </a>
+            >{tr("联系卖家 →")}</a>
           ) : (
             <span className="text-[11px] text-stone-500">
               {listing.contact_method}: {listing.contact_value}
@@ -117,9 +115,9 @@ export default function ListingCard({
                 'text-[13px] leading-none transition-colors ' +
                 (favorited ? 'text-rose-400' : 'text-stone-500 hover:text-rose-300')
               }
-              aria-label={favorited ? '已收藏' : '收藏'}
+              aria-label={favorited ? tr("已收藏") : tr("收藏")}
               aria-pressed={favorited}
-              title={favorited ? '已收藏' : '收藏'}
+              title={favorited ? tr("已收藏") : tr("收藏")}
             >
               {favorited ? '♥' : '♡'}
             </button>
@@ -135,7 +133,7 @@ export default function ListingCard({
               }
               aria-pressed={inCart}
             >
-              {inCart ? '✓ 已在购物车' : '+ 加入购物车'}
+              {inCart ? tr("✓ 已在购物车") : tr("+ 加入购物车")}
             </button>
           )}
         </div>

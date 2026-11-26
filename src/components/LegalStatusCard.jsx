@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 const STATUS_META = {
   safe: {
     label: '合法流通',
@@ -24,11 +25,9 @@ export default function LegalStatusCard({ status }) {
     <div className={`mt-4 mx-5 rounded-md border px-3 py-2 ${meta.accent}`}>
       <div className="flex items-center gap-2 text-xs font-medium">
         <span className="text-base leading-none">{meta.icon}</span>
-        <span>{meta.label}</span>
+        <span>{tr(meta.label)}</span>
         {status.required_cert?.length > 0 && (
-          <span className="ml-auto text-[10px] tracking-widest text-stone-400">
-            需 {status.required_cert.join(' / ')} 证书
-          </span>
+          <span className="ml-auto text-[10px] tracking-widest text-stone-400">{tr("需")}{status.required_cert.join(' / ')}{tr("证书")}</span>
         )}
       </div>
       {status.notes && (

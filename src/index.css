@@ -180,3 +180,8 @@ body {
 .thin-scroll::-webkit-scrollbar-thumb:hover {
   background: #3f4760;
 }
+
+.leaflet-container:lang(en) .continent-label-zh {
+  font-size: 12px;
+  letter-spacing: 1px;
+}

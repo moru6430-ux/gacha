@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth.jsx'
 
@@ -8,6 +9,7 @@ function initial(user) {
 }
 
 export default function UserMenu({
+  marketplaceEnabled,
   onSignInClick,
   onMyListingsClick,
   onFavoriteListingsClick,
@@ -21,9 +23,7 @@ export default function UserMenu({
       <button
         onClick={onSignInClick}
         className="text-xs px-3 py-1.5 rounded-full border border-ink-700 text-stone-300 hover:border-amber-glow/50 hover:text-amber-glow transition-colors"
-      >
-        登录 / 注册
-      </button>
+      >{tr("登录 / 注册")}</button>
     )
   }
 
@@ -47,6 +47,7 @@ export default function UserMenu({
           <div className="px-3 py-2 text-[11px] text-stone-500 border-b border-ink-700">
             {user.email}
           </div>
+          {marketplaceEnabled && <>
           <button
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -54,9 +55,7 @@ export default function UserMenu({
               setOpen(false)
             }}
             className="w-full text-left px-3 py-2 text-xs text-stone-300 hover:bg-ink-700 transition-colors"
-          >
-            我的主页
-          </button>
+          >{tr("我的主页")}</button>
           <button
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -64,9 +63,7 @@ export default function UserMenu({
               setOpen(false)
             }}
             className="w-full text-left px-3 py-2 text-xs text-stone-300 hover:bg-ink-700 transition-colors"
-          >
-            我的发布
-          </button>
+          >{tr("我的发布")}</button>
           <button
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -74,9 +71,8 @@ export default function UserMenu({
               setOpen(false)
             }}
             className="w-full text-left px-3 py-2 text-xs text-stone-300 hover:bg-ink-700 transition-colors"
-          >
-            收藏的商品
-          </button>
+          >{tr("收藏的商品")}</button>
+          </>}
           <button
             onMouseDown={(e) => e.preventDefault()}
             onClick={async () => {
@@ -84,9 +80,7 @@ export default function UserMenu({
               setOpen(false)
             }}
             className="w-full text-left px-3 py-2 text-xs text-stone-300 hover:bg-ink-700 transition-colors border-t border-ink-700"
-          >
-            登出
-          </button>
+          >{tr("登出")}</button>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
@@ -27,7 +28,7 @@ function groupBySeller(listings) {
     if (!map.has(sellerId)) {
       map.set(sellerId, {
         sellerId,
-        sellerName: l.seller?.display_name || '匿名卖家',
+        sellerName: l.seller?.display_name || tr("匿名卖家"),
         contactMethod: l.contact_method,
         contactValue: l.contact_value,
         items: [],
@@ -117,7 +118,7 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
 
   async function handleClear() {
     if (!onClear) return
-    if (!confirm(`确认清空购物车里全部 ${listings.length} 件？`)) return
+    if (!confirm(tr("确认清空购物车里全部 {0} 件？", [listings.length]))) return
     await onClear()
   }
 
@@ -133,24 +134,21 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
         <header className="px-6 pt-4 pb-3 border-b border-ink-700">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-lg font-serif text-amber-glow">购物车</h2>
+              <h2 className="text-lg font-serif text-amber-glow">{tr("购物车")}</h2>
               <p className="text-[11px] text-stone-500 mt-0.5">
-                {listings.length} 件 · 此处仅汇总待联系，付款 / 邮寄请直接和卖家沟通
-              </p>
+                {listings.length}{tr("件 · 此处仅汇总待联系，付款 / 邮寄请直接和卖家沟通")}</p>
             </div>
             <div className="flex items-center gap-3">
               {listings.length > 0 && (
                 <button
                   onClick={handleClear}
                   className="text-[11px] text-stone-500 hover:text-rose-400 transition-colors"
-                >
-                  清空
-                </button>
+                >{tr("清空")}</button>
               )}
               <button
                 onClick={onClose}
                 className="text-stone-500 hover:text-stone-200"
-                aria-label="关闭"
+                aria-label={tr("关闭")}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -164,14 +162,14 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="在购物车里搜：标题 · 卖家 · 描述"
+                placeholder={tr("在购物车里搜：标题 · 卖家 · 描述")}
                 className="w-full bg-ink-800/60 border border-ink-700 rounded-md px-3 py-1.5 pr-8 text-xs text-stone-200 placeholder:text-stone-600 focus:outline-none focus:border-amber-glow/60"
               />
               {query && (
                 <button
                   onClick={() => setQuery('')}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-200 text-xs"
-                  aria-label="清除搜索"
+                  aria-label={tr("清除搜索")}
                 >
                   ×
                 </button>
@@ -182,24 +180,20 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
 
         <div className="flex-1 overflow-y-auto thin-scroll px-6 py-5">
           {loading ? (
-            <p className="text-sm text-stone-500">读取中…</p>
+            <p className="text-sm text-stone-500">{tr("读取中…")}</p>
           ) : error ? (
-            <p className="text-sm text-rose-400">读取失败：{error}</p>
+            <p className="text-sm text-rose-400">{tr("读取失败：")}{error}</p>
           ) : groups.length === 0 ? (
             <div className="text-center py-12 text-stone-500">
               {q ? (
                 <>
-                  <p className="text-sm">没搜到「{query}」相关</p>
-                  <p className="text-xs mt-2 text-stone-600">
-                    清空搜索词看全部 {listings.length} 件
-                  </p>
+                  <p className="text-sm">{tr("没搜到「")}{query}{tr("」相关")}</p>
+                  <p className="text-xs mt-2 text-stone-600">{tr("清空搜索词看全部")}{listings.length}{tr("件")}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm">购物车空空的</p>
-                  <p className="text-xs mt-2 text-stone-600">
-                    去矿物详情页 · 市集区，看到喜欢的点「+ 加入购物车」
-                  </p>
+                  <p className="text-sm">{tr("购物车空空的")}</p>
+                  <p className="text-xs mt-2 text-stone-600">{tr("去矿物详情页 · 市集区，看到喜欢的点「+ 加入购物车」")}</p>
                 </>
               )}
             </div>
@@ -213,9 +207,7 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
                 return (
                   <div key={g.sellerId} className="border border-ink-700 rounded-md">
                     <div className="px-4 py-2.5 border-b border-ink-700 flex items-center justify-between bg-ink-800/40">
-                      <div className="text-xs text-stone-300">
-                        卖家：
-                        {onOpenSeller && g.sellerId !== 'anon' ? (
+                      <div className="text-xs text-stone-300">{tr("卖家：")}{onOpenSeller && g.sellerId !== 'anon' ? (
                           <button
                             onClick={() => onOpenSeller(g.sellerId)}
                             className="hover:text-amber-glow transition-colors underline-offset-2 hover:underline"
@@ -225,7 +217,7 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
                         ) : (
                           <span>{g.sellerName}</span>
                         )}
-                        <span className="text-stone-600 ml-2">· {g.items.length} 件</span>
+                        <span className="text-stone-600 ml-2">· {g.items.length}{tr("件")}</span>
                       </div>
                       {href ? (
                         <a
@@ -233,9 +225,7 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
                           target="_blank"
                           rel="noreferrer"
                           className="text-[11px] text-amber-glow hover:underline"
-                        >
-                          一次性联系 →
-                        </a>
+                        >{tr("一次性联系 →")}</a>
                       ) : (
                         <span className="text-[11px] text-stone-500">
                           {g.contactMethod}: {g.contactValue}
@@ -283,11 +273,11 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
                                 {isInactive && (
                                   <span className="px-1.5 py-0.5 rounded-sm border border-rose-500/40 text-rose-300 text-[9px]">
                                     {l.status === 'sold'
-                                      ? '已售'
+                                      ? tr("已售")
                                       : l.status === 'removed'
-                                        ? '已撤架'
+                                        ? tr("已撤架")
                                         : l.status === 'rejected'
-                                          ? '被拒'
+                                          ? tr("被拒")
                                           : l.status}
                                   </span>
                                 )}
@@ -296,17 +286,14 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
                             <button
                               onClick={() => onRemove(l.id)}
                               className="text-[11px] text-stone-500 hover:text-rose-400 self-start"
-                              aria-label="从购物车移除"
-                            >
-                              移除
-                            </button>
+                              aria-label={tr("从购物车移除")}
+                            >{tr("移除")}</button>
                           </div>
                         )
                       })}
                     </div>
                     {sellerSum > 0 && (
-                      <div className="px-4 py-2 border-t border-ink-700 text-[11px] text-stone-400 flex justify-end">
-                        小计 {formatPrice(sellerSum, sellerCurrency)}
+                      <div className="px-4 py-2 border-t border-ink-700 text-[11px] text-stone-400 flex justify-end">{tr("小计")}{formatPrice(sellerSum, sellerCurrency)}
                       </div>
                     )}
                   </div>
@@ -318,13 +305,13 @@ export default function CartModal({ open, onClose, cartIds, onRemove, onClear, o
 
         {groups.length > 0 && total > 0 && (
           <footer className="px-6 py-4 border-t border-ink-700 flex items-center justify-between">
-            <span className="text-xs text-stone-500">在售合计</span>
+            <span className="text-xs text-stone-500">{tr("在售合计")}</span>
             {singleCurrency ? (
               <span className="text-lg text-amber-glow font-medium">
                 {formatPrice(total, currency)}
               </span>
             ) : (
-              <span className="text-xs text-stone-500">多币种 · 见各卖家小计</span>
+              <span className="text-xs text-stone-500">{tr("多币种 · 见各卖家小计")}</span>
             )}
           </footer>
         )}

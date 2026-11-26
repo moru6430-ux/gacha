@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useState } from 'react'
 
 export default function SearchBar({ value, onChange, results, onSelect, visibleResults }) {
@@ -13,7 +14,7 @@ export default function SearchBar({ value, onChange, results, onSelect, visibleR
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 150)}
-          placeholder="搜索矿物或地区，例如：珍珠、缅甸、青金石"
+          placeholder={tr("搜索矿物或地区，例如：珍珠、缅甸、青金石")}
           className="w-full bg-ink-800 border border-ink-700 rounded-md pl-9 pr-3 py-2 text-sm text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-glow/60 focus:ring-1 focus:ring-amber-glow/30"
         />
         <svg
@@ -50,9 +51,7 @@ export default function SearchBar({ value, onChange, results, onSelect, visibleR
       )}
 
       {visibleResults && focused && results.length === 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-ink-800 border border-ink-700 rounded-md px-3 py-3 text-sm text-stone-500 z-[1100]">
-          没有匹配的记录
-        </div>
+        <div className="absolute top-full left-0 right-0 mt-2 bg-ink-800 border border-ink-700 rounded-md px-3 py-3 text-sm text-stone-500 z-[1100]">{tr("没有匹配的记录")}</div>
       )}
     </div>
   )

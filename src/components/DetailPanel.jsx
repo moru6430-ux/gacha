@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import LegalStatusCard from './LegalStatusCard.jsx'
 import { themeLabel, themeEmoji } from '../data/themes.js'
 import FavoriteButton from './FavoriteButton.jsx'
@@ -8,6 +9,7 @@ import { categoryColor, categoryLabel } from '../data/categories.js'
 
 export default function DetailPanel({
   entry,
+  marketplaceEnabled,
   onClose,
   favorited,
   onToggleFavorite,
@@ -35,7 +37,7 @@ export default function DetailPanel({
               className="inline-block w-2 h-2 rounded-full"
               style={{ background: catColor, boxShadow: `0 0 6px ${catColor}aa` }}
             />
-            <span>{categoryLabel(entry.category)}</span>
+            <span>{tr(categoryLabel(entry.category))}</span>
             <span className="text-stone-600">·</span>
             <span className="truncate">{entry.region_en || entry.region}</span>
           </div>
@@ -56,10 +58,10 @@ export default function DetailPanel({
                 <span
                   key={t}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ink-800 border border-ink-700 text-[10px] text-stone-400"
-                  title={themeLabel(t)}
+                  title={tr(themeLabel(t))}
                 >
                   <span>{themeEmoji(t)}</span>
-                  <span>{themeLabel(t)}</span>
+                  <span>{tr(themeLabel(t))}</span>
                 </span>
               ))}
             </div>
@@ -76,7 +78,7 @@ export default function DetailPanel({
         <button
           onClick={onClose}
           className="text-stone-500 hover:text-stone-200 transition-colors -mr-1 ml-2"
-          aria-label="关闭"
+          aria-label={tr("关闭")}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -99,8 +101,7 @@ export default function DetailPanel({
               }}
             />
             {entry.image_credit && (
-              <div className="text-[10px] text-stone-600 mt-1 italic">
-                图：{entry.image_credit}
+              <div className="text-[10px] text-stone-600 mt-1 italic">{tr("图：")}{entry.image_credit}
               </div>
             )}
           </div>
@@ -110,7 +111,7 @@ export default function DetailPanel({
 
         {entry.provenance_alt?.length > 0 && (
           <div className="mt-3 mx-5 text-xs text-stone-400">
-            <span className="text-stone-500">合规替代产地：</span>
+            <span className="text-stone-500">{tr("合规替代产地：")}</span>
             {entry.provenance_alt.join(' · ')}
           </div>
         )}
@@ -134,7 +135,7 @@ export default function DetailPanel({
 
         <SourcesList sources={entry.sources} />
 
-        <ListingsByMineral
+        {marketplaceEnabled && <ListingsByMineral
           key={`${entry.id}-${listingsRefreshKey || 0}`}
           mineralId={entry.id}
           canSell={canSell}
@@ -146,14 +147,13 @@ export default function DetailPanel({
           onRequireAuth={onRequireAuth}
           canCart={canCart}
           onOpenSeller={onOpenSeller}
-        />
+        />}
 
-        <ExternalReferences mineral={entry} />
+        {marketplaceEnabled && <ExternalReferences mineral={entry} />}
       </div>
 
       {Array.isArray(entry.coordinates) && entry.coordinates.length === 2 && (
-        <footer className="px-5 py-3 border-t border-ink-700 text-xs text-stone-500">
-          坐标 {Number(entry.coordinates[0]).toFixed(4)}, {Number(entry.coordinates[1]).toFixed(4)}
+        <footer className="px-5 py-3 border-t border-ink-700 text-xs text-stone-500">{tr("坐标")}{Number(entry.coordinates[0]).toFixed(4)}, {Number(entry.coordinates[1]).toFixed(4)}
         </footer>
       )}
     </aside>

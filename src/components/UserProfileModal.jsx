@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useEffect, useState } from 'react'
 import { useUserProfile } from '../hooks/useUserProfile.js'
 import { useAuth } from '../hooks/useAuth.jsx'
@@ -59,11 +60,11 @@ export default function UserProfileModal({
       >
         <header className="px-6 pt-5 pb-4 border-b border-ink-700 flex items-start justify-between">
           {loading ? (
-            <div className="text-sm text-stone-500">读取档案…</div>
+            <div className="text-sm text-stone-500">{tr("读取档案…")}</div>
           ) : error ? (
-            <div className="text-sm text-rose-400">读取失败：{error}</div>
+            <div className="text-sm text-rose-400">{tr("读取失败：")}{error}</div>
           ) : !profile ? (
-            <div className="text-sm text-stone-500">未找到该用户</div>
+            <div className="text-sm text-stone-500">{tr("未找到该用户")}</div>
           ) : (
             <div className="flex items-start gap-4 flex-1 min-w-0">
               <div className="w-14 h-14 rounded-full bg-amber-glow/20 border border-amber-glow/40 text-amber-glow flex items-center justify-center text-xl flex-shrink-0">
@@ -79,7 +80,7 @@ export default function UserProfileModal({
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl font-serif text-amber-glow">
-                  {profile.display_name || '匿名用户'}
+                  {profile.display_name || tr("匿名用户")}
                 </h2>
                 {profile.bio && (
                   <p className="text-xs text-stone-400 mt-1.5 leading-relaxed whitespace-pre-wrap">
@@ -87,16 +88,15 @@ export default function UserProfileModal({
                   </p>
                 )}
                 <div className="text-[10px] text-stone-600 mt-2 flex items-center gap-3">
-                  {profile.created_at && <span>{formatJoinDate(profile.created_at)} 加入</span>}
+                  {profile.created_at && <span>{formatJoinDate(profile.created_at)}{tr("加入")}</span>}
                   <span className="text-stone-700">·</span>
-                  <span>{listings.length} 件在售</span>
+                  <span>{listings.length}{tr("件在售")}</span>
                   {(profile.public_favorites || isOwn) && (
                     <>
                       <span className="text-stone-700">·</span>
                       <span>
-                        {favorited.length} 个公开图鉴
-                        {!profile.public_favorites && isOwn && (
-                          <span className="text-stone-700 ml-1">(私密)</span>
+                        {favorited.length}{tr("个公开图鉴")}{!profile.public_favorites && isOwn && (
+                          <span className="text-stone-700 ml-1">{tr("(私密)")}</span>
                         )}
                       </span>
                     </>
@@ -107,7 +107,7 @@ export default function UserProfileModal({
                     onClick={() => setEditing((v) => !v)}
                     className="mt-3 text-[11px] px-2.5 py-1 rounded-full border border-ink-600 text-stone-400 hover:border-amber-glow/40 hover:text-amber-glow transition-colors"
                   >
-                    {editing ? '取消' : '编辑资料'}
+                    {editing ? tr("取消") : tr("编辑资料")}
                   </button>
                 )}
               </div>
@@ -116,7 +116,7 @@ export default function UserProfileModal({
           <button
             onClick={onClose}
             className="text-stone-500 hover:text-stone-200 ml-3"
-            aria-label="关闭"
+            aria-label={tr("关闭")}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -139,11 +139,10 @@ export default function UserProfileModal({
           {!editing && profile && (
             <>
               <section className="mb-6">
-                <h3 className="text-[10px] tracking-[0.25em] text-stone-500 uppercase mb-3">
-                  在售 ({listings.length})
+                <h3 className="text-[10px] tracking-[0.25em] text-stone-500 uppercase mb-3">{tr("在售 (")}{listings.length})
                 </h3>
                 {listings.length === 0 ? (
-                  <p className="text-xs text-stone-600">没在售商品</p>
+                  <p className="text-xs text-stone-600">{tr("没在售商品")}</p>
                 ) : (
                   <div className="space-y-2">
                     {listings.map((l) => (
@@ -163,16 +162,13 @@ export default function UserProfileModal({
 
               {(profile.public_favorites || isOwn) && (
                 <section>
-                  <h3 className="text-[10px] tracking-[0.25em] text-stone-500 uppercase mb-3">
-                    收藏的图鉴 ({favorited.length})
+                  <h3 className="text-[10px] tracking-[0.25em] text-stone-500 uppercase mb-3">{tr("收藏的图鉴 (")}{favorited.length})
                     {!profile.public_favorites && isOwn && (
-                      <span className="ml-2 normal-case tracking-normal text-stone-700">
-                        · 仅你可见（编辑资料里开公开）
-                      </span>
+                      <span className="ml-2 normal-case tracking-normal text-stone-700">{tr("· 仅你可见（编辑资料里开公开）")}</span>
                     )}
                   </h3>
                   {favorited.length === 0 ? (
-                    <p className="text-xs text-stone-600">还没收藏</p>
+                    <p className="text-xs text-stone-600">{tr("还没收藏")}</p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {favorited.map((m) => {
@@ -192,7 +188,7 @@ export default function UserProfileModal({
                                 style={{ background: color, boxShadow: `0 0 6px ${color}66` }}
                               />
                               <span className="text-[10px] text-stone-500">
-                                {categoryLabel(m.category)}
+                                {tr(categoryLabel(m.category))}
                               </span>
                             </div>
                             <div className="text-sm text-stone-100 truncate">{m.name}</div>
@@ -244,9 +240,7 @@ function ProfileEditor({ profile, onCancel, onSaved }) {
   return (
     <form onSubmit={handleSave} className="space-y-4 max-w-lg">
       <div>
-        <label className="block text-[10px] tracking-widest text-stone-500 uppercase mb-1.5">
-          显示名
-        </label>
+        <label className="block text-[10px] tracking-widest text-stone-500 uppercase mb-1.5">{tr("显示名")}</label>
         <input
           type="text"
           value={displayName}
@@ -257,15 +251,13 @@ function ProfileEditor({ profile, onCancel, onSaved }) {
       </div>
 
       <div>
-        <label className="block text-[10px] tracking-widest text-stone-500 uppercase mb-1.5">
-          简介
-        </label>
+        <label className="block text-[10px] tracking-widest text-stone-500 uppercase mb-1.5">{tr("简介")}</label>
         <textarea
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           rows={3}
           maxLength={240}
-          placeholder="一句话介绍你 / 关注什么矿物 / 收藏方向…"
+          placeholder={tr("一句话介绍你 / 关注什么矿物 / 收藏方向…")}
           className="w-full bg-ink-800/60 border border-ink-700 rounded-md px-3 py-2 text-sm text-stone-100 placeholder:text-stone-600 focus:outline-none focus:border-amber-glow/60 resize-none"
         />
         <p className="text-[10px] text-stone-600 mt-1">{bio.length} / 240</p>
@@ -279,10 +271,8 @@ function ProfileEditor({ profile, onCancel, onSaved }) {
           className="mt-0.5 accent-amber-glow"
         />
         <div>
-          <div className="text-sm text-stone-200">公开我收藏的图鉴</div>
-          <div className="text-[11px] text-stone-500 mt-0.5">
-            勾上后，访客在你的主页能看到你收藏了哪些矿物。市集购物车永远私密。
-          </div>
+          <div className="text-sm text-stone-200">{tr("公开我收藏的图鉴")}</div>
+          <div className="text-[11px] text-stone-500 mt-0.5">{tr("勾上后，访客在你的主页能看到你收藏了哪些矿物。市集购物车永远私密。")}</div>
         </div>
       </label>
 
@@ -294,15 +284,13 @@ function ProfileEditor({ profile, onCancel, onSaved }) {
           disabled={saving}
           className="text-xs px-4 py-2 rounded-full bg-amber-glow/20 text-amber-glow border border-amber-glow/40 hover:bg-amber-glow/30 transition-colors disabled:opacity-50"
         >
-          {saving ? '保存中…' : '保存'}
+          {saving ? tr("保存中…") : tr("保存")}
         </button>
         <button
           type="button"
           onClick={onCancel}
           className="text-xs px-4 py-2 rounded-full border border-ink-600 text-stone-400 hover:text-stone-200 transition-colors"
-        >
-          取消
-        </button>
+        >{tr("取消")}</button>
       </div>
     </form>
   )

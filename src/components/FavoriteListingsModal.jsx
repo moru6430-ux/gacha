@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import ListingCard from './ListingCard.jsx'
@@ -91,15 +92,14 @@ export default function FavoriteListingsModal({
         <header className="px-6 pt-4 pb-3 border-b border-ink-700">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-lg font-serif text-amber-glow">收藏的商品</h2>
+              <h2 className="text-lg font-serif text-amber-glow">{tr("收藏的商品")}</h2>
               <p className="text-[11px] text-stone-500 mt-0.5">
-                {listings.length} 件 · 你收藏过的全部 listing
-              </p>
+                {listings.length}{tr("件 · 你收藏过的全部 listing")}</p>
             </div>
             <button
               onClick={onClose}
               className="text-stone-500 hover:text-stone-200"
-              aria-label="关闭"
+              aria-label={tr("关闭")}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -112,14 +112,14 @@ export default function FavoriteListingsModal({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜：标题 · 卖家 · 描述"
+                placeholder={tr("搜：标题 · 卖家 · 描述")}
                 className="w-full bg-ink-800/60 border border-ink-700 rounded-md px-3 py-1.5 pr-8 text-xs text-stone-200 placeholder:text-stone-600 focus:outline-none focus:border-amber-glow/60"
               />
               {query && (
                 <button
                   onClick={() => setQuery('')}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-200 text-xs"
-                  aria-label="清除搜索"
+                  aria-label={tr("清除搜索")}
                 >
                   ×
                 </button>
@@ -130,21 +130,19 @@ export default function FavoriteListingsModal({
 
         <div className="flex-1 overflow-y-auto thin-scroll px-6 py-5">
           {loading ? (
-            <p className="text-sm text-stone-500">读取中…</p>
+            <p className="text-sm text-stone-500">{tr("读取中…")}</p>
           ) : error ? (
-            <p className="text-sm text-rose-400">读取失败：{error}</p>
+            <p className="text-sm text-rose-400">{tr("读取失败：")}{error}</p>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12 text-stone-500">
               {q ? (
                 <>
-                  <p className="text-sm">没搜到「{query}」相关</p>
+                  <p className="text-sm">{tr("没搜到「")}{query}{tr("」相关")}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm">还没有收藏的商品</p>
-                  <p className="text-xs mt-2 text-stone-600">
-                    在矿物详情页 · 市集区，点 listing 旁的 ♡
-                  </p>
+                  <p className="text-sm">{tr("还没有收藏的商品")}</p>
+                  <p className="text-xs mt-2 text-stone-600">{tr("在矿物详情页 · 市集区，点 listing 旁的 ♡")}</p>
                 </>
               )}
             </div>

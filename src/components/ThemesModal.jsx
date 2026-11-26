@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useEffect, useMemo, useRef } from 'react'
 import { categoryColor } from '../data/categories.js'
 import { THEMES, themeLabel, themeEmoji } from '../data/themes.js'
@@ -43,20 +44,18 @@ export default function ThemesModal({ open, onClose, minerals, onSelectMineral }
       <div className="flex-1 flex flex-col" onClick={(e) => e.stopPropagation()}>
         <header className="px-8 py-5 border-b border-ink-700 flex items-center justify-between bg-ink-900">
           <div>
-            <h2 className="text-xl font-serif text-amber-glow">意象浏览 · Themes</h2>
+            <h2 className="text-xl font-serif text-amber-glow">{tr("意象浏览 · Themes")}</h2>
             <p className="text-xs text-stone-500 mt-1">
-              {grouped.length} 个意象 · 共 {totalTagged} 个标签
-              {unclassified.length > 0 && (
+              {grouped.length}{tr("个意象 · 共")}{totalTagged}{tr("个标签")}{unclassified.length > 0 && (
                 <span className="ml-2 text-stone-600">
-                  · {unclassified.length} 条未分类待补
-                </span>
+                  · {unclassified.length}{tr("条未分类待补")}</span>
               )}
             </p>
           </div>
           <button
             onClick={onClose}
             className="text-stone-500 hover:text-stone-200"
-            aria-label="关闭"
+            aria-label={tr("关闭")}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -72,12 +71,12 @@ export default function ThemesModal({ open, onClose, minerals, onSelectMineral }
                   <div className="flex items-baseline gap-3">
                     <span className="text-2xl">{theme.emoji}</span>
                     <span className="text-amber-glow text-lg font-serif tracking-wide">
-                      {theme.label}
+                      {tr(theme.label)}
                     </span>
-                    <span className="text-[11px] text-stone-500">{items.length} 条</span>
+                    <span className="text-[11px] text-stone-500">{items.length}{tr("条")}</span>
                   </div>
                   <span className="text-[10px] text-stone-600 italic max-w-md text-right">
-                    {theme.desc}
+                    {tr(theme.desc)}
                   </span>
                 </div>
                 <div className="px-4 py-4 flex gap-3 overflow-x-auto thin-scroll">
@@ -101,7 +100,7 @@ export default function ThemesModal({ open, onClose, minerals, onSelectMineral }
                           {m.earliest_year != null && (
                             <span className="text-[10px] text-stone-500 tracking-wider">
                               {m.earliest_year < 0
-                                ? `前 ${Math.abs(m.earliest_year)}`
+                                ? tr("前 {0}", [Math.abs(m.earliest_year)])
                                 : m.earliest_year}
                             </span>
                           )}
@@ -126,9 +125,7 @@ export default function ThemesModal({ open, onClose, minerals, onSelectMineral }
 
             {unclassified.length > 0 && (
               <section className="rounded-lg border border-dashed border-ink-700 bg-ink-900/30">
-                <div className="px-5 py-3 text-[11px] text-stone-500">
-                  ⚠️ 暂无意象（待神话补强）· {unclassified.length} 条
-                </div>
+                <div className="px-5 py-3 text-[11px] text-stone-500">{tr("⚠️ 暂无意象（待神话补强）·")}{unclassified.length}{tr("条")}</div>
                 <div className="px-4 py-3 flex gap-2 flex-wrap">
                   {unclassified.map((m) => (
                     <button

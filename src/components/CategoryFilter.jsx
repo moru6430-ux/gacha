@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { CATEGORIES } from '../data/categories.js'
 
 export default function CategoryFilter({
@@ -43,11 +44,11 @@ export default function CategoryFilter({
 
   return (
     <div className="px-6 py-2 border-b border-ink-700 bg-ink-900/60 flex flex-wrap gap-1.5 overflow-x-auto thin-scroll z-[999]">
-      <Pill k="all" label="全部" count={totalCount} />
+      <Pill k="all" label={tr("全部")} count={totalCount} />
       {showFavorites && (
         <Pill
           k="favorites"
-          label="我的收藏"
+          label={tr("我的收藏")}
           count={favoritesCount}
           accent="rose"
           icon={
@@ -61,7 +62,7 @@ export default function CategoryFilter({
         <Pill
           key={c.key}
           k={c.key}
-          label={c.label}
+          label={tr(c.label)}
           color={c.color}
           count={counts?.[c.key] || 0}
         />

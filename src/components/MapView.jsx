@@ -62,6 +62,7 @@ function ViewTransition({ viewMode, continentId, dynamicBounds }) {
 
 export default function MapView({
   entries,
+  language,
   selectedId,
   onSelect,
   favoriteIds,
@@ -137,7 +138,7 @@ export default function MapView({
       />
 
       {showContinents && (
-        <ContinentLayer counts={continentCounts} onPick={onPickContinent} />
+        <ContinentLayer language={language} counts={continentCounts} onPick={onPickContinent} />
       )}
 
       {showMarkers &&

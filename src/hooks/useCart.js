@@ -4,13 +4,13 @@ import { useAuth } from './useAuth.jsx'
 
 // 购物车：登录后才有，跨设备同步（Supabase 后端 + RLS 锁到用户自己）
 // 数据只存 listing_id 引用；展示时需要的话由调用方 join listings 拉详情。
-export function useCart() {
+export function useCart(enabled = true) {
   const { user } = useAuth()
   const [items, setItems] = useState(() => new Map()) // listing_id -> { added_at, notes }
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !enabled) {
       setItems(new Map())
       setLoading(false)
       return
@@ -41,11 +41,11 @@ export function useCart() {
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [user, enabled])
 
   const add = useCallback(
     async (listingId) => {
-      if (!user) return false
+      if (!user || !enabled) return false
       const next = new Map(items)
       next.set(listingId, { added_at: new Date().toISOString(), notes: null })
       setItems(next)
@@ -62,12 +62,12 @@ export function useCart() {
       }
       return true
     },
-    [user, items],
+    [user, items, enabled],
   )
 
   const remove = useCallback(
     async (listingId) => {
-      if (!user) return false
+      if (!user || !enabled) return false
       const prev = items.get(listingId)
       const next = new Map(items)
       next.delete(listingId)
@@ -89,7 +89,7 @@ export function useCart() {
       }
       return true
     },
-    [user, items],
+    [user, items, enabled],
   )
 
   const toggle = useCallback(
@@ -101,7 +101,7 @@ export function useCart() {
   )
 
   const clear = useCallback(async () => {
-    if (!user || items.size === 0) return false
+    if (!enabled || !user || items.size === 0) return false
     const snapshot = new Map(items)
     setItems(new Map())
     const { error } = await supabase
@@ -114,7 +114,7 @@ export function useCart() {
       return false
     }
     return true
-  }, [user, items])
+  }, [user, items, enabled])
 
   return {
     cartIds: items,

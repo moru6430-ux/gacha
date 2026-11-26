@@ -4,13 +4,13 @@ import { useAuth } from './useAuth.jsx'
 
 // 商品收藏夹：跟"想买的"购物车并行存在，但语义不同——
 // 收藏 = 想留着以后看，不一定买；购物车 = 准备联系卖家。
-export function useListingFavorites() {
+export function useListingFavorites(enabled = true) {
   const { user } = useAuth()
   const [ids, setIds] = useState(() => new Set())
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !enabled) {
       setIds(new Set())
       setLoading(false)
       return
@@ -38,11 +38,11 @@ export function useListingFavorites() {
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [user, enabled])
 
   const toggle = useCallback(
     async (listingId) => {
-      if (!user) return false
+      if (!user || !enabled) return false
       const snapshot = new Set(ids)
       const next = new Set(ids)
       if (next.has(listingId)) {
@@ -72,7 +72,7 @@ export function useListingFavorites() {
       }
       return true
     },
-    [user, ids],
+    [user, ids, enabled],
   )
 
   return {

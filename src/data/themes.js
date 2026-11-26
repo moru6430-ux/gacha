@@ -6,6 +6,8 @@
 // 2. "modern"（现代发现）是诚实标签——给那些没有古神话的新矿（1900+）用
 // 3. 每条矿物可有 0-3 个意象；0 个的会出现在"待补强"清单里
 
+import { t } from '../lib/i18n.js'
+
 export const THEMES = [
   { key: 'sun',          emoji: '☀️',  label: '太阳',         desc: '太阳神 / 金色 / 光明的化身' },
   { key: 'moon',          emoji: '🌙',  label: '月亮',         desc: '月神 / 月光 / 夜晚' },
@@ -31,7 +33,7 @@ export const THEMES = [
 export const THEME_MAP = Object.fromEntries(THEMES.map((t) => [t.key, t]))
 
 export function themeLabel(key) {
-  return THEME_MAP[key]?.label ?? key
+  return t(THEME_MAP[key]?.label ?? key)
 }
 export function themeEmoji(key) {
   return THEME_MAP[key]?.emoji ?? '•'

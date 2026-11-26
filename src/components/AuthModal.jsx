@@ -1,3 +1,4 @@
+import { t as tr } from '../lib/i18n.js'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.jsx'
 
@@ -31,14 +32,14 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
   if (!open) return null
 
   const friendlyError = (msg) => {
-    if (!msg) return '未知错误'
+    if (!msg) return tr("未知错误")
     if (/failed to fetch|networkerror|load failed/i.test(msg)) {
-      return '网络异常，连不上服务器——检查网络或稍后重试。'
+      return tr("网络异常，连不上服务器——检查网络或稍后重试。")
     }
-    if (/invalid login credentials/i.test(msg)) return '邮箱或密码不对。'
-    if (/user already registered/i.test(msg)) return '这个邮箱已经注册过了，直接登录吧。'
-    if (/password should be at least/i.test(msg)) return '密码至少 6 位。'
-    if (/email rate limit/i.test(msg)) return '请求太频繁，稍等一两分钟再试。'
+    if (/invalid login credentials/i.test(msg)) return tr("邮箱或密码不对。")
+    if (/user already registered/i.test(msg)) return tr("这个邮箱已经注册过了，直接登录吧。")
+    if (/password should be at least/i.test(msg)) return tr("密码至少 6 位。")
+    if (/email rate limit/i.test(msg)) return tr("请求太频繁，稍等一两分钟再试。")
     return msg
   }
 
@@ -56,7 +57,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
         const { data, error } = await signUp(email, password, displayName)
         if (error) throw error
         if (data?.user && !data.session) {
-          setInfo('注册成功，请到邮箱完成验证后再登录。')
+          setInfo(tr("注册成功，请到邮箱完成验证后再登录。"))
         } else {
           onClose()
         }
@@ -79,12 +80,12 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
       >
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-serif text-amber-glow">
-            {mode === 'signin' ? '登录' : '注册'}
+            {mode === 'signin' ? tr("登录") : tr("注册")}
           </h2>
           <button
             onClick={onClose}
             className="text-stone-500 hover:text-stone-200"
-            aria-label="关闭"
+            aria-label={tr("关闭")}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -102,9 +103,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
                 ? 'bg-amber-glow/15 text-amber-glow border border-amber-glow/40'
                 : 'text-stone-500 hover:text-stone-300')
             }
-          >
-            已有账户
-          </button>
+          >{tr("已有账户")}</button>
           <button
             type="button"
             onClick={() => setMode('signup')}
@@ -114,15 +113,13 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
                 ? 'bg-amber-glow/15 text-amber-glow border border-amber-glow/40'
                 : 'text-stone-500 hover:text-stone-300')
             }
-          >
-            注册新账户
-          </button>
+          >{tr("注册新账户")}</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs text-stone-400 mb-1">昵称（可选）</label>
+              <label className="block text-xs text-stone-400 mb-1">{tr("昵称（可选）")}</label>
               <input
                 type="text"
                 value={displayName}
@@ -134,7 +131,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
             </div>
           )}
           <div>
-            <label className="block text-xs text-stone-400 mb-1">邮箱</label>
+            <label className="block text-xs text-stone-400 mb-1">{tr("邮箱")}</label>
             <input
               type="email"
               value={email}
@@ -145,7 +142,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
             />
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">密码</label>
+            <label className="block text-xs text-stone-400 mb-1">{tr("密码")}</label>
             <input
               type="password"
               value={password}
@@ -173,7 +170,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'signin' }) {
             disabled={submitting}
             className="w-full bg-amber-glow/20 hover:bg-amber-glow/30 disabled:opacity-50 border border-amber-glow/50 text-amber-glow rounded-md py-2 text-sm font-medium transition-colors"
           >
-            {submitting ? '处理中…' : mode === 'signin' ? '登录' : '注册'}
+            {submitting ? tr("处理中…") : mode === 'signin' ? tr("登录") : tr("注册")}
           </button>
         </form>
       </div>

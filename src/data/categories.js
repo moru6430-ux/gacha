@@ -1,5 +1,7 @@
 // 矿物大类枚举：同时用于地图标记上色、筛选条、市集分类
 // 配色在暗色底图（CARTO Dark Matter）上选过，整体偏柔和不刺眼
+import { t } from '../lib/i18n.js'
+
 export const CATEGORIES = [
   { key: 'pearl', label: '珍珠', color: '#e7e5e4' },
   { key: 'ruby', label: '红宝石', color: '#fb7185' },
@@ -35,5 +37,5 @@ export function categoryColor(key) {
 }
 
 export function categoryLabel(key) {
-  return CATEGORY_MAP[key]?.label || '其他'
+  return t(CATEGORY_MAP[key]?.label || '其他')
 }
